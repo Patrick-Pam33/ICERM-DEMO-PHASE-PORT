@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase portrait explorer</title>
+<meta name="claude:search" content="An interactive phase portrait for planar ODEs: the harmonic oscillator and the Van der Pol oscillator. Click a point on the phase plane to start a trajectory over a direction field. A side panel compares explicit Euler, semi-implicit Euler and Runge–Kutta 4 by how much x² + y² drifts, with a log-scale drift chart and a table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Phase portrait explorer</h1>
+    <p class="eq" id="eq">x′ = y,  y′ = −x</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="plot" aria-label="Phase plane">
+    <canvas id="plane" tabindex="0" aria-label="Phase plane. Click to start a trajectory from that point."></canvas>
+    <p class="hint"><span id="coords">Click anywhere on the plane to start a trajectory.</span></p>
+  </section>
+
+  <aside class="panel">
+    <form id="controls" autocomplete="off">
+      <label class="full">System
+        <select id="sys">
+          <option value="harmonic">Harmonic oscillator</option>
+          <option value="van-der-pol">Van der Pol oscillator</option>
+        </select>
+      </label>
+      <div id="params" class="full"></div>
+      <label>Start x₀ <input id="x0" type="number" step="any" value="1" inputmode="decimal"></label>
+      <label>Start y₀ <input id="y0" type="number" step="any" value="0" inputmode="decimal"></label>
+      <label>Step h <input id="h" type="number" step="any" min="0.001" max="0.5" value="0.05" inputmode="decimal"></label>
+      <label>Duration T <input id="T" type="number" step="any" min="1" max="500" value="60" inputmode="decimal"></label>
+      <label class="full">Integrator for the plot
+        <select id="method">
+          <option value="rk4">Runge–Kutta 4</option>
+          <option value="symplectic">Semi-implicit Euler</option>
+          <option value="euler">Explicit Euler</option>
+        </select>
+      </label>
+      <div class="buttons full">
+        <button type="submit" id="run">Run</button>
+        <button type="button" id="family" class="ghost">Draw a family</button>
+        <button type="button" id="clear" class="ghost">Clear</button>
+      </div>
+      <p class="err full" id="formErr" role="alert"></p>
+    </form>
+  </aside>
+
+  <section class="drift" aria-live="polite">
+    <div class="big">
+      <h2 id="dq">Does x² + y² stay constant?</h2>
+      <p class="num" id="big">–</p>
+      <p class="sub" id="bigLabel"></p>
+    </div>
+    <div class="detail">
+      <canvas id="chart" aria-label="Relative drift of x² + y² over time, log scale"></canvas>
+      <div class="legend" id="legend"></div>
+      <table class="stack">
+        <thead><tr><th>Integrator</th><th>r²(T) / r²(0)</th><th>Theory</th><th>Max drift</th><th>Endpoint error</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p class="note" id="note"></p>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>What the numbers mean</h2>
+    <p>Drift is the relative change <i>r²(t) / r²(0) − 1</i>, where <i>r² = x² + y²</i>. For the harmonic oscillator the true value is exactly 0 for all time, so any drift is numerical error.</p>
+    <ul>
+      <li><b>Explicit Euler</b> multiplies r² by <i>1 + h²</i> every step, so it spirals outward: after time T the ratio is about <i>e<sup>hT</sup></i>.</li>
+      <li><b>Runge–Kutta 4</b> multiplies r² by <i>1 − h⁶/72 + h⁸/576</i> per step, a slow inward drift of roughly <i>T·h⁵/72</i>.</li>
+      <li><b>Semi-implicit Euler</b> preserves area, so r² wobbles by about h but never grows or decays on average.</li>
+      <li><b>Van der Pol</b> has no conserved quantity: every orbit except the origin settles onto a limit cycle (amplitude near 2 for μ = 1). There the table compares each integrator against a run at a 20× smaller step.</li>
+    </ul>
+    <p class="small">Default step, duration and plot range are starting guesses; change them above.</p>
+  </section>
+</main>
+
+<script src="ode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
